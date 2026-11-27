@@ -41,7 +41,9 @@ import com.example.inventiapp.components.fotoPerfil
 import com.example.inventiapp.navigation.Screen
 import com.example.inventiapp.viewmodel.ConfiguracionesViewModel
 import java.io.File
-
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfiguracionesScreen(
@@ -67,6 +69,24 @@ fun ConfiguracionesScreen(
             imageUri = tempUri
         }
     }
+
+    fun lanzarCamara() {
+        val carpeta = File(context.cacheDir, "images").apply { mkdirs() }
+        val archivo = File(carpeta, "foto_perfil_${System.currentTimeMillis()}.jpg")
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", archivo)
+        tempUri = uri
+        cameraLauncher.launch(uri)
+    }
+
+    val permisoCamara = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> if (granted) lanzarCamara() }
+
+    Button(onClick = {
+        val ok = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+        if (ok) lanzarCamara() else permisoCamara.launch(Manifest.permission.CAMERA)
+    }) { Text("Cámara") }
 
     Scaffold(
         topBar = {

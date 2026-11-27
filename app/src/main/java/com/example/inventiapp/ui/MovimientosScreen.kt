@@ -28,23 +28,23 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.inventiapp.navigation.Screen
 import com.example.inventiapp.components.QrScanner
+import com.example.inventiapp.navigation.Screen
 import com.example.inventiapp.viewmodel.InventarioViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,13 +57,24 @@ fun MovimientosScreen(
     var isEntry by remember { mutableStateOf(true) }
 
     val formMessage by inventarioViewModel.formError.collectAsState()
-    val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
 
     val colorAnimado by animateColorAsState(
         targetValue = if (isEntry) Color(0xFF4CAF50) else Color(0xFFE53935),
         animationSpec = tween(durationMillis = 500),
         label = "colorBoton"
     )
+
+    LaunchedEffect(formMessage) {
+        if (formMessage != null) {
+            if (formMessage!!.contains("éxito") || formMessage!!.contains("localmente")) {
+                sku = ""
+                quantity = ""
+            }
+            delay(3000)
+            inventarioViewModel.clearError()
+        }
+    }
 
     Scaffold(
         bottomBar = {
@@ -133,24 +144,24 @@ fun MovimientosScreen(
             Spacer(modifier = Modifier.height(24.dp))
             Button(
                 onClick = {
+                    focusManager.clearFocus()
                     inventarioViewModel.registrarMovimiento(sku, quantity, isEntry)
-                    scope.launch {
-                        delay(3000)
-                        inventarioViewModel.clearError()
-                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(60.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colorAnimado)
             ) {
-                Text(if (isEntry) "Guardar Entrada" else "Guardar Salida", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    if (isEntry) "Guardar Entrada" else "Guardar Salida",
+                    style = MaterialTheme.typography.titleLarge
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
             AnimatedVisibility(visible = formMessage != null) {
                 formMessage?.let { msg ->
-                    val isSuccess = msg.contains("éxito")
+                    val isSuccess = msg.contains("éxito") || msg.contains("localmente")
                     Text(
                         text = msg,
                         color = if (isSuccess) Color(0xFF4CAF50) else MaterialTheme.colorScheme.error,
