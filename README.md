@@ -14,3 +14,11 @@ Ingresar con "admin@inventiapp.cl", "bodega@inventiapp.cl" o "ventas@inventiapp.
 
 clave: cualquier string que posea 4 carácteres o más.
 
+Herramientas usadas para pruebas: Kotest, MockK, kotlinx-coroutines-test  y JUnit5
+Componentes testeados: 
+1. HomeScreen (Prueba intrumentada)
+2. InventarioViewModel (Prueba Unitaria)
+3. InventarioRepository (Prueba Unitaria)
+
+API usada: https://dummyjson.com/
+
