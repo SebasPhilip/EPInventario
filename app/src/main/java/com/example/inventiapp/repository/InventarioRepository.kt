@@ -5,14 +5,18 @@ import com.example.inventiapp.model.Productos
 import com.example.inventiapp.remote.RetrofitInstance
 import kotlinx.coroutines.flow.Flow
 import com.example.inventiapp.model.Movimiento
+import com.example.inventiapp.remote.ApiService
 
-class InventarioRepository(private val inventarioDao: InventarioDao) {
+class InventarioRepository(
+    private val inventarioDao: InventarioDao,
+    private val api: ApiService = RetrofitInstance.api
+) {
 
     val producto: Flow<List<Productos>> = inventarioDao.getAllProducts()
     val movimientos: Flow<List<Movimiento>> = inventarioDao.getAllMovimientos()
     suspend fun syncProductosFromApi() {
         try {
-            val response = RetrofitInstance.api.getProductos()
+            val response = api.getProductos()
             response.products.forEach { productoRemoto ->
                 if (inventarioDao.getProductBySku(productoRemoto.sku) == null) {
                     inventarioDao.insertProduct(productoRemoto)
@@ -25,7 +29,7 @@ class InventarioRepository(private val inventarioDao: InventarioDao) {
 
     suspend fun crearProducto(nuevo: Productos): String {
         return try {
-            val creado = RetrofitInstance.api.crearProducto(nuevo)
+            val creado = api.crearProducto(nuevo)
             inventarioDao.insertProduct(nuevo.copy(id = creado.id))
             "Producto creado con éxito (ID API: ${creado.id})"
         } catch (e: Exception) {
@@ -37,7 +41,7 @@ class InventarioRepository(private val inventarioDao: InventarioDao) {
         inventarioDao.updateProduct(producto)
         return try {
             val idApi = if (producto.id > 0) producto.id else 1
-            RetrofitInstance.api.actualizarProducto(idApi, producto)
+            api.actualizarProducto(idApi, producto)
             "Producto actualizado con éxito"
         } catch (e: Exception) {
             "Actualizado localmente (sin conexión API)"
@@ -47,7 +51,7 @@ class InventarioRepository(private val inventarioDao: InventarioDao) {
     suspend fun deleteProducto(producto: Productos): String {
         return try {
             val idApi = if (producto.id > 0) producto.id else 1
-            RetrofitInstance.api.eliminarProducto(idApi)
+            api.eliminarProducto(idApi)
             inventarioDao.deleteProducto(producto)
             "Producto eliminado con éxito"
         } catch (e: Exception) {

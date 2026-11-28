@@ -11,9 +11,6 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 interface ApiService {
 
-    @GET("products")
-    suspend fun getProductos(): ProductResponse
-
 
     @POST("products/add")
     suspend fun crearProducto(@Body producto: Productos): Productos

@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.example.inventiapp.model.Movimiento
 
-class InventarioViewModel(application: Application) : AndroidViewModel(application) {
-
-
-
-    private val database = AppDatabase.getDatabase(application)
-    private val inventarioRepository = InventarioRepository(database.inventarioDao())
+class InventarioViewModel @JvmOverloads constructor(
+    application: Application,
+    private val inventarioRepository: InventarioRepository = InventarioRepository(
+        AppDatabase.getDatabase(application).inventarioDao()
+    )
+) : AndroidViewModel(application) {
 
     private val _productos = MutableStateFlow<List<Productos>>(emptyList())
     val producto: StateFlow<List<Productos>> = _productos.asStateFlow()
